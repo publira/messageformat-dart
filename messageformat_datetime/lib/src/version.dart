@@ -1,5 +1,5 @@
 /// The version of the `messageformat_datetime` package.
-const dateTimePackageVersion = '0.1.0';
+const dateTimePackageVersion = '0.2.0';
 
 /// The version of Unicode CLDR that the date and time patterns, names, and
 /// preferences of the date/time functions come from.
