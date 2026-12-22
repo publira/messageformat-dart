@@ -167,6 +167,27 @@ void main() {
           '3:04\u202fPM');
     });
 
+    test('show the Bulgarian abbreviation for "hour" once', () {
+      for (final (length, date) in [
+        ('long', '15 юли 2006\u202fг. в'),
+        ('medium', '15.07.2006\u202fг.,'),
+        ('short', '15.07.06\u202fг.,'),
+      ]) {
+        for (final (precision, time) in [
+          ('hour', '09'),
+          ('minute', '09:04'),
+          ('second', '09:04:06'),
+        ]) {
+          expect(
+              _ok(
+                  '{|2006-07-15T09:04:06| :datetime dateLength=$length '
+                  'timePrecision=$precision}',
+                  locale: 'bg'),
+              '$date $time ч.');
+        }
+      }
+    });
+
     test('use the name widths that patterns ask for', () {
       // Mongolian short month-day pattern is `MMMMM/dd`, with narrow months.
       expect(

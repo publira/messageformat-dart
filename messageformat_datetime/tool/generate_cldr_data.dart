@@ -95,6 +95,7 @@ Future<void> main() async {
             ['main', locale, 'dates', 'timeZoneNames']) as Map<String, Object?>,
       ),
   };
+  _correct(dateFields);
   final dateDeltas = <String, Map<String, String>>{};
   for (final locale in available) {
     final own = dateFields[locale]!;
@@ -327,6 +328,36 @@ Map<String, String> _dateFields(
     fields[name] = zones[name]! as String;
   }
   return fields;
+}
+
+/// Corrections of errors in the CLDR data, by locale and field: the pattern
+/// that CLDR has and the one to use instead.
+///
+/// The `atTime` patterns of `bg` end in the abbreviation for "hour", which the
+/// time patterns that they are combined with already have, so that a time would
+/// show it twice (https://github.com/publira/messageformat-dart/issues/142).
+const _corrections = {
+  'bg': {
+    'dateTimeFormat.atTime.medium': ("{1}, {0} 'ч'.", '{1}, {0}'),
+    'dateTimeFormat.atTime.short': ("{1}, {0} 'ч'.", '{1}, {0}'),
+  },
+};
+
+/// Applies [_corrections] to [dateFields]. Throws if CLDR no longer has a
+/// pattern that they replace, so that the correction is reviewed.
+void _correct(Map<String, Map<String, String>> dateFields) {
+  for (final MapEntry(key: locale, value: corrections)
+      in _corrections.entries) {
+    final fields = dateFields[locale]!;
+    for (final MapEntry(key: field, value: (expected, corrected))
+        in corrections.entries) {
+      if (fields[field] != expected) {
+        throw StateError('CLDR changed $field of $locale from "$expected" to '
+            '"${fields[field]}": review its entry in _corrections');
+      }
+      fields[field] = corrected;
+    }
+  }
 }
 
 /// The likely region of [locale], which has no region subtag: that of the
