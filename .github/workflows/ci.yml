@@ -65,6 +65,31 @@ jobs:
       - name: Validate / Test
         run: dart test
 
+  # The workspace always resolves the messageformat in the repository, so the
+  # matrix above does not notice when messageformat_datetime needs a newer
+  # messageformat than the lower bound of its constraint.
+  lowest-messageformat:
+    name: Test (messageformat_datetime, lowest messageformat)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # The current stable release, as in the matrix above.
+      # renovate: datasource=dart-version depName=dart
+      DART_VERSION: 3.14.4
+    steps:
+      - name: Setup / Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup / Dart
+        uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+        with:
+          sdk: ${{ env.DART_VERSION }}
+
+      - name: Validate / Lowest messageformat
+        run: messageformat_datetime/tool/test_lowest_messageformat.sh
+
   # Single required status check for the branch ruleset (shown as "CI / Summary").
   # The matrix job names include the package and the SDK version, so requiring
   # them directly would silently drop a check whenever a package is added or
@@ -74,18 +99,29 @@ jobs:
     if: always()
     needs:
       - test
+      - lowest-messageformat
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Aggregate results
         env:
           TEST: ${{ needs.test.result }}
+          LOWEST_MESSAGEFORMAT: ${{ needs.lowest-messageformat.result }}
         run: |
           set -euo pipefail
           echo "Test: ${TEST}"
+          echo "Lowest messageformat: ${LOWEST_MESSAGEFORMAT}"
           # No job here is skipped on purpose, so anything but success fails.
+          failed=0
           if [ "${TEST}" != success ]; then
             echo "::error::Job failed: Test (${TEST})"
+            failed=1
+          fi
+          if [ "${LOWEST_MESSAGEFORMAT}" != success ]; then
+            echo "::error::Job failed: Lowest messageformat (${LOWEST_MESSAGEFORMAT})"
+            failed=1
+          fi
+          if [ "${failed}" -ne 0 ]; then
             exit 1
           fi
           echo "All jobs succeeded."
