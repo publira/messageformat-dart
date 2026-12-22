@@ -1,9 +1,9 @@
 ## 0.2.0
 
 - Implements the date/time functions of Unicode MessageFormat 2.0 as of
-  LDML 49 (UTS #35, Part 9, revision `tr35-79`). The specification has no
-  normative change since LDML 48.2, still marks these functions Draft, and
-  the API of this package is unchanged.
+  LDML 49 (UTS #35, Part 9, revision `tr35-79`). Part 9 has no normative
+  change since LDML 48.2 and still marks these functions Draft, and the API
+  of this package is unchanged.
 - Moves the date and time patterns, names, and preferences to Unicode
   CLDR 49, which changes the output for many locales:
   - CLDR 49 no longer ships data for locales below its Basic coverage
