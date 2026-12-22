@@ -199,6 +199,24 @@ void main() {
           '2.1.750 mbas Krishtit');
     });
 
+    test("keep the order of the locale's patterns with a wide month", () {
+      // The locales without a `MMMMEd` or `GyMMMMd` pattern of their own do not
+      // use the order of the root locale, which puts the month first.
+      const source = '{|2006-07-15| :date fields=month-day-weekday '
+          'length=long}';
+      expect(_ok(source, locale: 'ast'), 'sábadu, 15 de xunetu');
+      expect(_ok(source, locale: 'lb'), 'Samschdeg, 15. Juli');
+      expect(_ok(source, locale: 'und'), 'M07 15, Sat');
+      expect(_ok('{|0750-07-15| :date length=long}', locale: 'gd'),
+          '15 dhen Iuchar 750 AD');
+      // Norwegian has a pattern of its own, which CLDR has without the period.
+      for (final locale in ['nb', 'nn', 'no']) {
+        expect(_ok(source, locale: locale), endsWith(' 15. juli'),
+            reason: locale);
+      }
+      expect(_ok(source, locale: 'nb'), 'lørdag 15. juli');
+    });
+
     test('accept hour12 from a variable', () {
       expect(
           _ok(r'{|2006-01-02T15:04:06| :time hour12=$x}', x: false), '15:04');
