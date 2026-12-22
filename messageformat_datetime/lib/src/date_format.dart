@@ -145,8 +145,10 @@ final class DateTimeFormat {
             }));
       }
     }
+    String? hourSymbol;
     if (precision case final precision?) {
-      final format = _hourFormat();
+      final (format, exact) = _hourFormat();
+      hourSymbol = exact;
       request.add(_Field(format[0], 1));
       if (format.length > 1) request.add(_Field(format[1], 1));
       if (precision != TimePrecision.hour) request.add(const _Field('m', 1));
@@ -157,32 +159,38 @@ final class DateTimeFormat {
         request.add(_Field('z', zone == DateLength.long ? 4 : 1));
       }
     }
-    final key = request.join();
+    final key = '${request.join()} ${hourSymbol ?? ''}';
     final patterns = _patterns[_locale] ??= {};
-    return patterns[key] ??= _patternFor(_locale, {
-      for (final field in request) field.type!: field,
-    });
+    return patterns[key] ??= _withHourSymbol(
+      _patternFor(_locale, {
+        for (final field in request) field.type!: field,
+      }),
+      hourSymbol,
+    );
   }
 
-  /// The hour symbol and, for a 12-hour clock, the day period symbol.
+  /// The hour symbol of the skeleton, with the day period symbol for a
+  /// 12-hour clock, and the hour symbol that replaces the one of the pattern
+  /// for an exact hour cycle.
   ///
-  /// As in the mapping of semantic skeletons, [hour12] chooses `h` or `H`.
-  /// Otherwise the `hc` keyword of the locale chooses the hour symbol, and
-  /// without it the locale's region does, with its first allowed hour
-  /// format (`C`).
-  String _hourFormat() {
-    final format = switch (hour12) {
-      true => 'h',
-      false => 'H',
+  /// As in the mapping of semantic skeletons, [hour12] chooses `h` or `H`,
+  /// which stand for the 12-hour or 24-hour clock that the locale's patterns
+  /// use, such as `K` in Japanese. Otherwise the `hc` keyword of the locale
+  /// chooses an exact hour cycle, and without it the locale's region chooses
+  /// the clock, with its first allowed hour format (`C`).
+  (String, String?) _hourFormat() {
+    final (format, exact) = switch (hour12) {
+      true => ('h', null),
+      false => ('H', null),
       null => switch (_locale.cldr.hourCycle) {
-          'h11' => 'K',
-          'h12' => 'h',
-          'h23' => 'H',
-          'h24' => 'k',
-          _ => _locale.hourFormats.first,
+          'h11' => ('h', 'K'),
+          'h12' => ('h', 'h'),
+          'h23' => ('H', 'H'),
+          'h24' => ('H', 'k'),
+          _ => (_locale.hourFormats.first, null),
         },
     };
-    return format.length == 1 && 'hK'.contains(format) ? '${format}a' : format;
+    return (format == 'h' ? 'ha' : format, exact);
   }
 
   static final _patterns = Expando<Map<String, String>>();
@@ -213,6 +221,13 @@ enum _Type {
   final String? appendItem;
 
   bool get isDate => index <= weekday.index;
+
+  /// The types from the one that weighs the most when patterns that lack
+  /// different fields are equally close to a request.
+  static const byWeight = [
+    year, month, day, era, weekday, //
+    hour, minute, second, fraction, dayPeriod, zone,
+  ];
 
   static _Type? of(String symbol) => switch (symbol) {
         'G' => era,
@@ -296,8 +311,28 @@ List<_Candidate> _candidatesOf(DateLocale locale) => _candidates[locale] ??= [
             locale.field('${kind}Format.$length'),
           )
               case (final skeleton?, final pattern?))
-            (_parse(skeleton), pattern),
+            if (kind == 'date' || _hasClockOf(skeleton, pattern))
+              (_parse(skeleton), pattern),
     ];
+
+/// Whether the hour symbol of a time [pattern] is of the clock that
+/// [skeleton] is for.
+///
+/// In a few locales, such as `cop` and `ug`, the standard time formats have
+/// a skeleton of the other clock in the CLDR data. Such a pattern would show a
+/// 12-hour time for a 24-hour request or the reverse, since a matched pattern
+/// keeps its hour symbol.
+bool _hasClockOf(String skeleton, String pattern) {
+  final hour = _parse(skeleton)[_Type.hour]!.symbol;
+  return _tokens(pattern).every((token) => switch (token) {
+        (final String symbol, _) when _Type.of(symbol) == _Type.hour =>
+          _is12Hour(symbol) == _is12Hour(hour),
+        _ => true,
+      });
+}
+
+/// Whether [hourSymbol] is of a 12-hour clock.
+bool _is12Hour(String hourSymbol) => hourSymbol == 'h' || hourSymbol == 'K';
 
 /// The cost of a requested field that a pattern lacks.
 const _missing = 0x1000;
@@ -310,7 +345,10 @@ String _patternFor(DateLocale locale, Map<_Type, _Field> request) {
   var bestDistance = -1;
   for (final candidate in _candidatesOf(locale)) {
     final distance = _distance(request, candidate.$1);
-    if (distance != null && (best == null || distance < bestDistance)) {
+    if (distance == null) continue;
+    if (best == null ||
+        distance < bestDistance ||
+        distance == bestDistance && _outweighs(candidate.$1, best.$1)) {
       best = candidate;
       bestDistance = distance;
     }
@@ -330,6 +368,12 @@ String _patternFor(DateLocale locale, Map<_Type, _Field> request) {
       for (final MapEntry(:key, :value) in request.entries)
         if (!key.isDate) key: value,
     });
+    if (date.keys.every((type) => type == _Type.weekday)) {
+      return locale.field('appendItem.Time-Day-Of-Week')!.replaceAllMapped(
+            _placeholder,
+            (match) => match[1] == '0' ? timePattern : datePattern,
+          );
+    }
     final month = date[_Type.month];
     final length = switch (month?.length) {
       final length? when length >= 4 && month!.isText =>
@@ -363,6 +407,16 @@ String _patternFor(DateLocale locale, Map<_Type, _Field> request) {
 
 final _placeholder = RegExp(r'\{([01])\}');
 
+/// Whether [skeleton] has the first field of [_Type.byWeight] that only one of
+/// it and [other] has.
+bool _outweighs(Map<_Type, _Field> skeleton, Map<_Type, _Field> other) {
+  for (final type in _Type.byWeight) {
+    final has = skeleton.containsKey(type);
+    if (has != other.containsKey(type)) return has;
+  }
+  return false;
+}
+
 /// The distance from the [request]ed fields to those of [skeleton], or
 /// `null` if [skeleton] has a field that was not requested.
 int? _distance(Map<_Type, _Field> request, Map<_Type, _Field> skeleton) {
@@ -388,10 +442,9 @@ int? _distance(Map<_Type, _Field> request, Map<_Type, _Field> skeleton) {
 }
 
 /// [pattern], the pattern of [skeleton], with its fields changed to match
-/// the [request]: the hour cycle and day period, the time zone, and the
-/// lengths of other fields, unless the locale's skeleton already has the
-/// requested length or the change would turn a number into text or text
-/// into a number.
+/// the [request]: the day period, the time zone, and the lengths of the date
+/// fields, unless the locale's skeleton already has the requested length or
+/// the change would turn a number into text or text into a number.
 String _adjust(
   String pattern,
   Map<_Type, _Field> skeleton,
@@ -408,8 +461,7 @@ String _adjust(
         continue;
       }
       buffer.write(switch (type) {
-        _Type.hour => requested.symbol * length,
-        _Type.minute || _Type.second => field,
+        _Type.hour || _Type.minute || _Type.second => field,
         _Type.dayPeriod when symbol == 'a' => requested.symbol * length,
         _Type.zone => requested,
         _ when skeleton[type]?.length == requested.length => field,
@@ -421,6 +473,21 @@ String _adjust(
     }
   }
   return buffer.toString();
+}
+
+/// [pattern] with [symbol] in place of its hour symbol, or unchanged if
+/// [symbol] is `null`, as described in UTS #35, Part 4, Hour Cycle Pattern
+/// Variations.
+String _withHourSymbol(String pattern, String? symbol) {
+  if (symbol == null) return pattern;
+  return [
+    for (final token in _tokens(pattern))
+      switch (token) {
+        (final String field, final int length) =>
+          (_Type.of(field) == _Type.hour ? symbol : field) * length,
+        _ => _quote(token as String),
+      },
+  ].join();
 }
 
 /// [text] as literal text in a pattern.
