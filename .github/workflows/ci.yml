@@ -36,7 +36,7 @@ jobs:
           - DART_VERSION: 3.6.0
           # The current stable release.
           - # renovate: datasource=dart-version depName=dart
-            DART_VERSION: 3.14.4
+            DART_VERSION: 3.14.5
     defaults:
       run:
         working-directory: ${{ matrix.PACKAGE }}
@@ -75,7 +75,7 @@ jobs:
     env:
       # The current stable release, as in the matrix above.
       # renovate: datasource=dart-version depName=dart
-      DART_VERSION: 3.14.4
+      DART_VERSION: 3.14.5
     steps:
       - name: Setup / Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
