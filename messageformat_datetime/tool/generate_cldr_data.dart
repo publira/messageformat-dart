@@ -197,7 +197,9 @@ Future<void> main() async {
         '///   the patterns that combine a date `{1}` and a time `{0}`.\n'
         '/// - `availableFormats.<skeleton>`: a pattern for a skeleton, for\n'
         '///   the skeletons that use only the fields the runtime formats.\n'
-        '/// - `appendItem.<field>`: the pattern that appends a missing field.\n'
+        '/// - `appendItem.<field>`: the pattern that appends a missing field,\n'
+        '///   and `appendItem.Time-Day-Of-Week`, the one that combines a time\n'
+        '///   `{0}` and a weekday `{1}`.\n'
         '/// - `gmtFormat` and `hourFormat`: the localized GMT format of time\n'
         '///   zone offsets.\n'
         '///\n'
@@ -337,7 +339,10 @@ Map<String, String> _dateFields(
 ///
 /// The `atTime` patterns of `bg` end in the abbreviation for "hour", which the
 /// time patterns that they are combined with already have, so that a time would
-/// show it twice (https://github.com/publira/messageformat-dart/issues/142).
+/// show it twice (https://github.com/publira/messageformat-dart/issues/142),
+/// and so does its `Time-Day-Of-Week` pattern. That of `sl` lacks the quotes
+/// that its `atTime` patterns have around the word for "at", without which its
+/// `b` is a day period.
 ///
 /// CLDR 49 added four skeletons with a wide month to `und`. A locale without
 /// patterns of its own for them inherits the order of the root locale, such as
@@ -350,11 +355,15 @@ Map<String, String> _dateFields(
 /// `MMMMd`, `MMMEd`, and `yMMMMEd` patterns have.
 const _corrections = <String, Map<String, (String, String?)>>{
   'bg': {
+    'appendItem.Time-Day-Of-Week': ('{1}, {0}\u202fч.', '{1}, {0}'),
     'dateTimeFormat.atTime.medium': ("{1}, {0} 'ч'.", '{1}, {0}'),
     'dateTimeFormat.atTime.short': ("{1}, {0} 'ч'.", '{1}, {0}'),
   },
   'no': {
     'availableFormats.MMMMEd': ('E d MMMM', 'E d. MMMM'),
+  },
+  'sl': {
+    'appendItem.Time-Day-Of-Week': ('{1} ob {0}', "{1} 'ob' {0}"),
   },
   'und': {
     'availableFormats.GyMMMM': ('G y MMMM', null),
@@ -405,12 +414,18 @@ String _likelyRegion(String locale, Map<String, String> likely) {
 const _separator = '\u001f';
 
 /// A skeleton of only the fields that the runtime formats, without the
-/// `-alt-` and `-count-` variants.
-final _formattedSkeleton = RegExp(r'^[GyMLdEcabBhHKkmsvz]+$');
+/// `-alt-` and `-count-` variants. A skeleton with `ddd` is for a request for
+/// an ordinal day, such as "1st", which semantic skeletons never make.
+final _formattedSkeleton = RegExp(r'^(?!.*ddd)[GyMLdEcabBhHKkmsvz]+$');
 
-/// The fields whose `appendItem` the runtime uses, which append them with
-/// no field name.
-const _appendedFields = ['Era', 'Year', 'Day-Of-Week', 'Timezone'];
+/// The `appendItems` that the runtime uses, which have no field name.
+const _appendedFields = [
+  'Era',
+  'Year',
+  'Day-Of-Week',
+  'Timezone',
+  'Time-Day-Of-Week',
+];
 
 Object? _path(Object? json, List<String> keys) {
   for (final key in keys) {

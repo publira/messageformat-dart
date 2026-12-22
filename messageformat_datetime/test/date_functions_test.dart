@@ -188,6 +188,61 @@ void main() {
       }
     });
 
+    test('keep the hour symbol of the pattern without an exact hour cycle', () {
+      // The Japanese 12-hour patterns count the hours from 0, with `K`.
+      for (final (time, locale, options, expected) in [
+        ('00:30:00', 'ja', 'hour12=true', '午前0:30'),
+        ('12:30:00', 'ja', 'hour12=true', '午後0:30'),
+        ('00:30:00', 'ja', 'hour12=true precision=hour', '午前0時'),
+        ('00:30:00', 'ja-u-hc-h12', 'hour12=true', '午前0:30'),
+        ('00:30:00', 'ja-u-hc-h12', '', '午前12:30'),
+        ('00:30:00', 'ja-u-hc-h11', '', '午前0:30'),
+        ('00:30:00', 'ja-u-hc-h24', '', '24:30'),
+        ('00:30:00', 'en', 'hour12=true', '12:30\u202fAM'),
+        ('00:30:00', 'en-u-hc-h11', '', '0:30\u202fAM'),
+        ('00:30:00', 'en-u-hc-h23', '', '00:30'),
+      ]) {
+        expect(_ok('{|2006-07-15T$time| :time $options}', locale: locale),
+            expected,
+            reason: '$time $options in $locale');
+      }
+    });
+
+    test('use the requested clock where a standard format has the other', () {
+      // The standard time formats of `cop` are for a 12-hour clock and those
+      // of `ug` for a 24-hour one, but their skeletons are for the other.
+      const time = '|2006-07-15T15:04:06Z| :time precision=second '
+          'timeZone=input timeZoneStyle=short';
+      expect(_ok('{$time hour12=false}', locale: 'cop'), '15:04:06 GMT+0');
+      expect(_ok('{$time hour12=true}', locale: 'ug'), '3:04:06 چ.ك GMT+0');
+    });
+
+    test('combine a weekday and a time with the pattern for them', () {
+      for (final (locale, options, expected) in [
+        ('ja', 'timePrecision=hour', '0時 (土曜日)'),
+        ('ja', 'timePrecision=second', '0:04:06 (土曜日)'),
+        ('ja', 'timePrecision=hour hour12=true', '午前0時 (土曜日)'),
+        ('ko', 'timePrecision=hour hour12=false', '(토요일) 0시'),
+        ('mn', 'timePrecision=hour', '00 ц, Бямба'),
+        ('sl', 'timePrecision=hour', 'sobota ob 00'),
+        ('bg', 'timePrecision=hour', 'събота, 00 ч.'),
+        // The time zone belongs to the time.
+        (
+          'en',
+          'timePrecision=minute timeZone=UTC timeZoneStyle=short',
+          'Saturday, 12:04\u202fAM GMT+0'
+        ),
+      ]) {
+        expect(
+            _ok(
+                '{|2006-07-15T00:04:06| :datetime dateFields=weekday '
+                'dateLength=long $options}',
+                locale: locale),
+            expected,
+            reason: '$options in $locale');
+      }
+    });
+
     test('use the name widths that patterns ask for', () {
       // Mongolian short month-day pattern is `MMMMM/dd`, with narrow months.
       expect(
