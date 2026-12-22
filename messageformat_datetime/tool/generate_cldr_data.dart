@@ -95,7 +95,6 @@ Future<void> main() async {
             ['main', locale, 'dates', 'timeZoneNames']) as Map<String, Object?>,
       ),
   };
-  _correct(dateFields);
   final dateDeltas = <String, Map<String, String>>{};
   for (final locale in available) {
     final own = dateFields[locale]!;
@@ -115,6 +114,7 @@ Future<void> main() async {
         if (inherited[key] != value) key: value,
     };
   }
+  _correct(dateDeltas);
 
   // The likely region of each locale without one, which selects its
   // preferred hour cycles. The root locale uses those of the world.
@@ -331,31 +331,57 @@ Map<String, String> _dateFields(
 }
 
 /// Corrections of errors in the CLDR data, by locale and field: the pattern
-/// that CLDR has and the one to use instead.
+/// that CLDR has and the one to use instead, or `null` to remove it, so that
+/// the locale inherits that of its parent, if any. They also apply to the
+/// locales that inherit the field.
 ///
 /// The `atTime` patterns of `bg` end in the abbreviation for "hour", which the
 /// time patterns that they are combined with already have, so that a time would
 /// show it twice (https://github.com/publira/messageformat-dart/issues/142).
-const _corrections = {
+///
+/// CLDR 49 added four skeletons with a wide month to `und`. A locale without
+/// patterns of its own for them inherits the order of the root locale, such as
+/// `MMMM d, E`, even if its other patterns put the day first. Without them, a
+/// request matches the closest pattern of the locale, such as that for `MMMEd`.
+/// This is the first resolution that
+/// https://unicode-org.atlassian.net/browse/CLDR-19924 proposes for CLDR 50.
+///
+/// The `MMMMEd` pattern of `no` lacks the period after the day that its
+/// `MMMMd`, `MMMEd`, and `yMMMMEd` patterns have.
+const _corrections = <String, Map<String, (String, String?)>>{
   'bg': {
     'dateTimeFormat.atTime.medium': ("{1}, {0} 'ч'.", '{1}, {0}'),
     'dateTimeFormat.atTime.short': ("{1}, {0} 'ч'.", '{1}, {0}'),
   },
+  'no': {
+    'availableFormats.MMMMEd': ('E d MMMM', 'E d. MMMM'),
+  },
+  'und': {
+    'availableFormats.GyMMMM': ('G y MMMM', null),
+    'availableFormats.GyMMMMEd': ('G y MMMM d, E', null),
+    'availableFormats.GyMMMMd': ('G y MMMM d', null),
+    'availableFormats.MMMMEd': ('MMMM d, E', null),
+  },
 };
 
-/// Applies [_corrections] to [dateFields]. Throws if CLDR no longer has a
-/// pattern that they replace, so that the correction is reviewed.
-void _correct(Map<String, Map<String, String>> dateFields) {
+/// Applies [_corrections] to [dateDeltas], the fields in which each locale
+/// differs from its parent. Throws if CLDR no longer has a pattern that they
+/// replace, so that the correction is reviewed.
+void _correct(Map<String, Map<String, String>> dateDeltas) {
   for (final MapEntry(key: locale, value: corrections)
       in _corrections.entries) {
-    final fields = dateFields[locale]!;
+    final fields = dateDeltas[locale]!;
     for (final MapEntry(key: field, value: (expected, corrected))
         in corrections.entries) {
       if (fields[field] != expected) {
         throw StateError('CLDR changed $field of $locale from "$expected" to '
             '"${fields[field]}": review its entry in _corrections');
       }
-      fields[field] = corrected;
+      if (corrected == null) {
+        fields.remove(field);
+      } else {
+        fields[field] = corrected;
+      }
     }
   }
 }
