@@ -353,6 +353,12 @@ Map<String, String> _dateFields(
 ///
 /// The `MMMMEd` pattern of `no` lacks the period after the day that its
 /// `MMMMd`, `MMMEd`, and `yMMMMEd` patterns have.
+///
+/// Some patterns of `zh` and `zh-Hant-HK` have the hour directly after the
+/// time zone. That reads well after a time zone name, but the runtime shows
+/// every time zone as an offset, which the digits of the hour would continue,
+/// as in `GMT+90时` (https://github.com/publira/messageformat-dart/issues/148).
+/// They get the space that the `Hmv` pattern of `zh` has.
 const _corrections = <String, Map<String, (String, String?)>>{
   'bg': {
     'appendItem.Time-Day-Of-Week': ('{1}, {0}\u202fч.', '{1}, {0}'),
@@ -370,6 +376,13 @@ const _corrections = <String, Map<String, (String, String?)>>{
     'availableFormats.GyMMMMEd': ('G y MMMM d, E', null),
     'availableFormats.GyMMMMd': ('G y MMMM d', null),
     'availableFormats.MMMMEd': ('MMMM d, E', null),
+  },
+  'zh': {
+    'availableFormats.Hmsv': ('vHH:mm:ss', 'v HH:mm:ss'),
+    'availableFormats.Hv': ('vH时', 'v H时'),
+  },
+  'zh-Hant-HK': {
+    'availableFormats.Hv': ('vH時', 'v H時'),
   },
 };
 

@@ -1,5 +1,6 @@
 import 'package:messageformat/messageformat.dart';
 import 'package:messageformat_datetime/messageformat_datetime.dart';
+import 'package:messageformat_datetime/src/date_data.dart';
 import 'package:test/test.dart';
 
 /// The date/time functions, without bidi isolation.
@@ -184,6 +185,66 @@ void main() {
                   'timePrecision=$precision}',
                   locale: 'bg'),
               '$date $time ч.');
+        }
+      }
+    });
+
+    test('separate the offset from the hour in Chinese', () {
+      for (final (locale, options, expected) in [
+        ('zh', 'precision=hour', 'GMT+9 0时'),
+        ('zh-Hans', 'precision=hour', 'GMT+9 0时'),
+        ('zh', 'precision=minute', 'GMT+9 00:30'),
+        ('zh', 'precision=second', 'GMT+9 00:30:06'),
+        ('zh-Hans-SG', 'precision=second hour12=false', 'GMT+9 00:30:06'),
+        ('zh-Hant-HK', 'precision=hour hour12=false', 'GMT+9 0時'),
+        ('zh-Hant-MO', 'precision=hour hour12=false', 'GMT+9 0時'),
+      ]) {
+        expect(
+            _ok(
+                '{|2006-07-15T00:30:06+09:00| :time timeZone=input '
+                'timeZoneStyle=short $options}',
+                locale: locale),
+            expected,
+            reason: '$options in $locale');
+      }
+      expect(
+          _ok(
+              '{|2006-07-15T00:30:06+09:00| :datetime timePrecision=hour '
+              'timeZone=input timeZoneStyle=short}',
+              locale: 'zh'),
+          '2006年7月15日 GMT+9 0时');
+    });
+
+    test('show no offset directly next to a digit in any locale', () {
+      final digitFirst = RegExp(r'^\p{Nd}', unicode: true);
+      final digitLast = RegExp(r'\p{Nd}$', unicode: true);
+      for (final locale in dateLocales.keys) {
+        for (final precision in ['hour', 'minute', 'second']) {
+          for (final hour12 in [true, false]) {
+            final message = MessageFormat(
+              locale,
+              '{|2006-07-15T00:30:06+09:00| :time precision=$precision '
+              'hour12=$hour12 timeZone=input timeZoneStyle=short}',
+              options: _options,
+            );
+            final parts = message
+                .formatToParts()
+                .whereType<MessageExpressionPart>()
+                .single
+                .parts!;
+            final zone =
+                parts.indexWhere((part) => part.type == 'timeZoneName');
+            final reason = '${message.format()} in $locale';
+            expect(zone, isNot(-1), reason: reason);
+            if (zone > 0) {
+              expect(parts[zone - 1].value, isNot(matches(digitLast)),
+                  reason: reason);
+            }
+            if (zone + 1 < parts.length) {
+              expect(parts[zone + 1].value, isNot(matches(digitFirst)),
+                  reason: reason);
+            }
+          }
         }
       }
     });
