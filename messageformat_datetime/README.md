@@ -1,12 +1,12 @@
 # messageformat_datetime
 
-The date/time functions of [Unicode MessageFormat 2.0](https://www.unicode.org/reports/tr35/tr35-78/tr35-messageFormat.html), `:datetime`, `:date`, and `:time`, for the pure-Dart [`messageformat`](https://pub.dev/packages/messageformat) package, with their Unicode CLDR data.
+The date/time functions of [Unicode MessageFormat 2.0](https://www.unicode.org/reports/tr35/tr35-79/tr35-messageFormat.html), `:datetime`, `:date`, and `:time`, for the pure-Dart [`messageformat`](https://pub.dev/packages/messageformat) package, with their Unicode CLDR data.
 
 `messageformat` provides the default functions that the specification marks Stable. These functions are a package of their own because their locale data is large, about 900 KB of source for every CLDR locale, so that an app that does not format dates does not ship it. Like `messageformat`, the package depends only on Dart, not on Flutter.
 
 ## Specification version
 
-The package implements the date/time functions of **LDML 48.2**, revision [`tr35-78`](https://www.unicode.org/reports/tr35/tr35-78/tr35-messageFormat.html) of UTS #35, Part 9, with the date data of **Unicode CLDR 49**. Together with `messageformat`, they pass every case of the [MessageFormat Working Group conformance suite](https://github.com/unicode-org/message-format-wg/tree/LDML48.2/test) at tag `LDML48.2`, including those in `functions/date.json`, `functions/datetime.json`, and `functions/time.json`.
+The package implements the date/time functions of **LDML 49**, revision [`tr35-79`](https://www.unicode.org/reports/tr35/tr35-79/tr35-messageFormat.html) of UTS #35, Part 9, with the date data of **Unicode CLDR 49**. Together with `messageformat`, they pass every case of the MessageFormat Working Group conformance suite, in the [copy that Unicode CLDR distributes](https://github.com/unicode-org/cldr/tree/release-49/common/testData/messageFormat) at tag `release-49`, including those in `functions/date.json`, `functions/datetime.json`, and `functions/time.json`.
 
 > [!NOTE]
 > The specification marks `:datetime`, `:date`, and `:time` as **Draft**. Their options and output can change in a minor release of this package when a later version of the specification changes them.

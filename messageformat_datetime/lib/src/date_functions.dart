@@ -18,7 +18,7 @@ import 'version.dart';
 /// // 'Updated Jan 2, 2006, 3:04 PM'
 /// ```
 ///
-/// LDML 48.2 marks these default functions **Draft**: their options and
+/// LDML 49 marks these default functions **Draft**: their options and
 /// output can change in a minor release of this package when a later
 /// version of the specification changes them. They format a [DateTime] or
 /// an ISO 8601 date/time literal value, such as `2006-01-02T15:04:06`, with

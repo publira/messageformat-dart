@@ -1,6 +1,6 @@
 # messageformat-dart
 
-A pure-Dart implementation of [Unicode MessageFormat 2.0](https://www.unicode.org/reports/tr35/tr35-78/tr35-messageFormat.html), conformant to LDML 48.2.
+A pure-Dart implementation of [Unicode MessageFormat 2.0](https://www.unicode.org/reports/tr35/tr35-79/tr35-messageFormat.html), conformant to LDML 49.
 
 | Package | Description |
 |---|---|

@@ -1,22 +1,22 @@
 # messageformat
 
-A pure-Dart implementation of [Unicode MessageFormat 2.0](https://www.unicode.org/reports/tr35/tr35-78/tr35-messageFormat.html) (MF2), the localization message syntax standardized in UTS #35, Part 9. It parses messages with plurals, selectors, placeholders, and markup, and formats them to strings or to parts.
+A pure-Dart implementation of [Unicode MessageFormat 2.0](https://www.unicode.org/reports/tr35/tr35-79/tr35-messageFormat.html) (MF2), the localization message syntax standardized in UTS #35, Part 9. It parses messages with plurals, selectors, placeholders, and markup, and formats them to strings or to parts.
 
 The package depends only on Dart, not on Flutter, so it works on the server, on the command line, and in Flutter apps alike.
 
 ## Specification version
 
-The package implements **LDML 48.2**, revision [`tr35-78`](https://www.unicode.org/reports/tr35/tr35-78/tr35-messageFormat.html) of UTS #35, Part 9. Its locale data comes from **Unicode CLDR 49**.
+The package implements **LDML 49**, revision [`tr35-79`](https://www.unicode.org/reports/tr35/tr35-79/tr35-messageFormat.html) of UTS #35, Part 9. Its locale data comes from **Unicode CLDR 49**.
 
-Correctness is judged by the [MessageFormat Working Group conformance suite](https://github.com/unicode-org/message-format-wg/tree/LDML48.2/test) at tag `LDML48.2`. A move to a later version of the specification is made in a release of its own.
+Correctness is judged by the MessageFormat Working Group conformance suite, in the [copy that Unicode CLDR distributes](https://github.com/unicode-org/cldr/tree/release-49/common/testData/messageFormat) at tag `release-49`. A move to a later version of the specification is made in a release of its own.
 
 ## Conformance
 
-At WG tag `LDML48.2`, **all 461 test cases in the 16 test files pass**, with none skipped and none deferred, when the date/time functions of [`messageformat_datetime`](https://pub.dev/packages/messageformat_datetime) are registered. The suite runs under `dart test` in CI on every change, together with the 20 unpaired-surrogate cases that the suite asks UTF-16 implementations to add themselves.
+At CLDR tag `release-49`, **all 461 test cases in the 16 test files pass**, with none skipped and none deferred, when the date/time functions of [`messageformat_datetime`](https://pub.dev/packages/messageformat_datetime) are registered. The suite runs under `dart test` in CI on every change, together with the 20 unpaired-surrogate cases that the suite asks UTF-16 implementations to add themselves.
 
 This package provides the default functions that the specification marks Stable, which it requires of every implementation. The Draft date/time functions, whose locale data is most of the size of the CLDR data, are in the separate `messageformat_datetime` package, so that an app that does not format dates does not ship that data.
 
-| Function | Status in LDML 48.2 | Supported |
+| Function | Status in LDML 49 | Supported |
 |---|---|---|
 | `:string` | Stable | Yes |
 | `:number` | Stable | Yes |

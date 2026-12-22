@@ -7,7 +7,7 @@ import 'number_data.dart';
 import 'number_format.dart';
 import 'number_locale.dart';
 
-/// The default functions that LDML 48.2 marks Stable, by identifier.
+/// The default functions that LDML 49 marks Stable, by identifier.
 const Map<String, MessageFunction> stableFunctions = {
   'currency': _currency,
   'integer': _integer,

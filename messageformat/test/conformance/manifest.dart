@@ -2,19 +2,27 @@
 /// that decide which of its files run.
 ///
 /// The suite is vendored under [suiteDirectory] by
-/// `tool/vendor_conformance_suite.sh <tag>`. Moving the pin is its own Issue
-/// (#10): re-vendor, then update [suiteTag], [suiteCommit], and
-/// [expectedCaseCounts] together.
+/// `tool/vendor_conformance_suite.sh`, from the copy that the Unicode CLDR
+/// release of the pinned LDML version distributes. Moving the pin is its own
+/// Issue: re-vendor, then update [suiteRepository], [suiteTag],
+/// [suiteCommit], [suitePath], and [expectedCaseCounts] together.
 library;
 
-/// The WG repository tag the vendored suite was copied from.
-const suiteTag = 'LDML48.2';
+/// The repository the vendored suite was copied from.
+const suiteRepository = 'https://github.com/unicode-org/cldr';
+
+/// The tag of [suiteRepository] the vendored suite was copied from: the CLDR
+/// release of LDML 49 (UTS #35, revision `tr35-79`).
+const suiteTag = 'release-49';
 
 /// The commit [suiteTag] points to.
-const suiteCommit = '7f142fb4f1f5ea6ab1eb34ce2b87e918ca9fd331';
+const suiteCommit = '96e54b273d2da4ec6fbad350ba19ff23fa24a588';
 
-/// The vendored copy of the WG repository's `test/` directory, relative to
-/// the package root, which is where `dart test` runs.
+/// The directory of [suiteRepository] that holds the suite.
+const suitePath = 'common/testData/messageFormat/';
+
+/// The vendored copy of [suitePath], relative to the package root, which is
+/// where `dart test` runs.
 const suiteDirectory = 'test/conformance/message-format-wg';
 
 /// The number of test cases in each file under `tests/`, keyed by its path
@@ -95,7 +103,7 @@ const staticErrorTypes = {
 /// instead of deferring them. Only [draftFunctionFiles] may be listed.
 const draftDeferred = <String, String>{};
 
-/// The test files for functions that LDML 48.2 marks Draft: `:datetime`,
+/// The test files for functions that LDML 49 marks Draft: `:datetime`,
 /// `:date`, `:time`, and `:unit` (which has no file at this tag).
 const draftFunctionFiles = {
   'functions/date.json',

@@ -8,7 +8,7 @@
 // The data comes from the JSON form of the CLDR release that matches the
 // pinned LDML version ([cldrJsonVersion]), as published to npm by the CLDR
 // project as `cldr-core` and `cldr-numbers-full`.
-// Moving the pin (#10) updates the version and reruns this script.
+// Moving the pin updates the version and reruns this script.
 
 import 'dart:convert';
 import 'dart:io';
