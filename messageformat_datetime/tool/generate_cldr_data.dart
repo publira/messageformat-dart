@@ -8,7 +8,7 @@
 // by the same locales as the number data of package:messageformat, whose
 // generator (../messageformat/tool/generate_cldr_data.dart) finds their
 // parents in the same way, so that `CldrLocale.chain` finds it.
-// Moving the pin (#10) updates the version and reruns this script.
+// Moving the pin updates the version and reruns this script.
 
 import 'dart:convert';
 import 'dart:io';

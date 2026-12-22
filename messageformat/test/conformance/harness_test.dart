@@ -17,15 +17,17 @@ void main() {
   group('manifest', () {
     final knownFiles = {...expectedCaseCounts.keys, unpairedSurrogatesFile};
 
-    test('records the vendored tag and commit', () {
+    test('records the source of the vendored files', () {
       final source = File('$suiteDirectory/SOURCE').readAsStringSync();
+      expect(source, contains('Repository: $suiteRepository\n'));
       expect(source, contains('Tag: $suiteTag\n'));
       expect(source, contains('Commit: $suiteCommit\n'));
+      expect(source, contains('Path: $suitePath\n'));
     });
 
     test('ships the Unicode License v3 with the vendored files', () {
       final license = File('$suiteDirectory/LICENSE').readAsStringSync();
-      expect(license, startsWith('UNICODE LICENSE V3'));
+      expect(license, contains('UNICODE LICENSE V3'));
       expect(license, contains('SPDX-License-Identifier: Unicode-3.0'));
     });
 

@@ -3,7 +3,7 @@
 // Usage: dart run tool/generate_locale_direction.dart
 //
 // The data comes from the CLDR release that matches the pinned LDML version
-// ([cldrTag]). Moving the pin (#10) updates the tag and reruns this script.
+// ([cldrTag]). Moving the pin updates the tag and reruns this script.
 
 import 'dart:convert';
 import 'dart:io';

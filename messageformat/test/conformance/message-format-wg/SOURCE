@@ -1,11 +1,12 @@
 The files in this directory, except this one, are copied without modification
-from the Unicode MessageFormat Working Group repository: its `test/`
-directory and its LICENSE. They are licensed under the Unicode License v3
-(SPDX-License-Identifier: Unicode-3.0); see LICENSE.
+from the Unicode CLDR repository: the
+directory that Path names, and the repository's LICENSE. They are licensed
+under the Unicode License v3 (SPDX-License-Identifier: Unicode-3.0); see
+LICENSE.
 
-Repository: https://github.com/unicode-org/message-format-wg
-Tag: LDML48.2
-Commit: 7f142fb4f1f5ea6ab1eb34ce2b87e918ca9fd331
-Path: test/
+Repository: https://github.com/unicode-org/cldr
+Tag: release-49
+Commit: 96e54b273d2da4ec6fbad350ba19ff23fa24a588
+Path: common/testData/messageFormat/
 
-Regenerate with: tool/vendor_conformance_suite.sh LDML48.2
+Regenerate with: tool/vendor_conformance_suite.sh --cldr release-49
