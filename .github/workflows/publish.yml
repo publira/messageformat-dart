@@ -20,7 +20,7 @@ permissions:
 jobs:
   test:
     name: Test
-    uses: ./.github/workflows/ci.yml
+    uses: $/.github/workflows/ci.yml
 
   publish:
     name: Publish
